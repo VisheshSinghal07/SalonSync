@@ -41,7 +41,7 @@ public class SignupActivity extends AppCompatActivity {
         btnBack.setOnClickListener(v -> finish());
 
         btnSignup.setOnClickListener(v -> {
-            database = FirebaseDatabase.getInstance("https://salonsync-a4c38-default-rtdb.asia-southeast1.firebasedatabase.app/");
+            database = FirebaseDatabase.getInstance(Db.URL);
             reference = database.getReference("users");
 
             String name = etName.getText().toString().trim();
@@ -63,28 +63,14 @@ public class SignupActivity extends AppCompatActivity {
             User user = new User(name, phone, city, gender, password);
             reference.child(phone).setValue(user).addOnCompleteListener(task -> {
                 if (task.isSuccessful()) {
-                    // Also save to SharedPreferences for local profile view
-                    android.content.SharedPreferences prefs = getSharedPreferences("UserProfile", MODE_PRIVATE);
-                    android.content.SharedPreferences.Editor editor = prefs.edit();
-                    editor.putString("name", name);
-                    editor.putString("phone", phone);
-                    editor.putString("city", city);
-                    editor.putString("gender", gender);
-                    editor.apply();
-
-                    Toast.makeText(SignupActivity.this, "Signup Successful", Toast.LENGTH_SHORT).show();
-                    Intent intent = new Intent(SignupActivity.this, LoginPage.class);
-                    startActivity(intent);
-                    finish();
+                    Session.loginUser(SignupActivity.this, name, phone, city, gender);
+                    Session.openStartScreen(SignupActivity.this);
                 } else {
                     Toast.makeText(SignupActivity.this, "Signup Failed: " + task.getException().getMessage(), Toast.LENGTH_SHORT).show();
                 }
             });
         });
 
-        tvLogin.setOnClickListener(v -> {
-            Intent intent = new Intent(SignupActivity.this, LoginPage.class);
-            startActivity(intent);
-        });
+        tvLogin.setOnClickListener(v -> finish());
     }
 }

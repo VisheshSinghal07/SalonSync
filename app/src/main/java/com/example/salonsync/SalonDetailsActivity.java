@@ -1,13 +1,10 @@
 package com.example.salonsync;
 
-import android.graphics.Bitmap;
-import android.graphics.BitmapFactory;
 import android.content.Intent;
 import android.os.Bundle;
-import android.util.Base64;
+import android.view.View;
 import android.widget.Button;
 import android.widget.ImageButton;
-import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
 import androidx.annotation.NonNull;
@@ -24,9 +21,8 @@ import java.util.List;
 
 public class SalonDetailsActivity extends AppCompatActivity {
 
-    private RecyclerView rvServices, rvReviews;
+    private RecyclerView rvServices;
     private ServiceAdapter serviceAdapter;
-    private ReviewAdapter reviewAdapter;
     private TextView tvTotalPrice, tvSalonNameLarge, tvSalonAddress;
     private int totalPrice = 0;
     private List<Service> services;
@@ -39,12 +35,11 @@ public class SalonDetailsActivity extends AppCompatActivity {
         tvTotalPrice = findViewById(R.id.tvTotalPrice);
         tvSalonNameLarge = findViewById(R.id.tvSalonNameLarge);
         tvSalonAddress = findViewById(R.id.tvSalonAddress);
-        ImageView ivSalonHeader = findViewById(R.id.ivSalonHeader);
+        Gallery gallery = new Gallery(findViewById(R.id.rvPhotos), findViewById(R.id.tvPhotoCount));
         ImageButton btnBack = findViewById(R.id.btnBack);
         Button btnBookNow = findViewById(R.id.btnBookNow);
         
-        // Hardcode the salon image to the local drawable
-        ivSalonHeader.setImageResource(R.drawable.salon);
+        gallery.show(new ArrayList<>(), null);
 
         btnBack.setOnClickListener(v -> finish());
 
@@ -65,9 +60,10 @@ public class SalonDetailsActivity extends AppCompatActivity {
             tvTotalPrice.setText("₹ " + totalPrice);
         });
         rvServices.setAdapter(serviceAdapter);
+        rvServices.setItemAnimator(null); // no flash when a service is ticked
 
         // Fetch Salon Data from Firebase
-        DatabaseReference salonRef = FirebaseDatabase.getInstance("https://salonsync-a4c38-default-rtdb.asia-southeast1.firebasedatabase.app/")
+        DatabaseReference salonRef = FirebaseDatabase.getInstance(Db.URL)
                 .getReference("salons").child(salonId);
 
         salonRef.addListenerForSingleValueEvent(new ValueEventListener() {
@@ -81,22 +77,12 @@ public class SalonDetailsActivity extends AppCompatActivity {
                     tvSalonNameLarge.setText(name != null ? name : salonName);
                     tvSalonAddress.setText(location != null ? location : "");
                     
-                    // Decode and show Base64 image
-                    String encodedImage = snapshot.child("imageEncoded").getValue(String.class);
-                    if (encodedImage != null && !encodedImage.isEmpty()) {
-                        try {
-                            byte[] decodedString = Base64.decode(encodedImage, Base64.DEFAULT);
-                            Bitmap decodedByte = BitmapFactory.decodeByteArray(decodedString, 0, decodedString.length);
-                            ivSalonHeader.setImageBitmap(decodedByte);
-                        } catch (Exception e) {
-                            ivSalonHeader.setImageResource(R.drawable.salon);
-                        }
-                    } else {
-                        ivSalonHeader.setImageResource(R.drawable.salon);
-                    }
+                    String cover = snapshot.child("imageEncoded").getValue(String.class);
+                    gallery.show(new ArrayList<>(), cover);
+                    Gallery.photosOf(salonId).get().addOnSuccessListener(all -> gallery.show(Gallery.read(all), cover));
 
                     TextView tvRatingBadge = findViewById(R.id.tvRatingBadge);
-                    if (tvRatingBadge != null) tvRatingBadge.setText(rating != null ? rating : "0.0");
+                    if (tvRatingBadge != null) tvRatingBadge.setText(rating != null ? "★ " + rating : "New");
 
                     services.clear();
                     DataSnapshot servicesSnap = snapshot.child("services");
@@ -114,24 +100,17 @@ public class SalonDetailsActivity extends AppCompatActivity {
                             }
                         }
                         if (sName != null) {
-                            services.add(new Service(sName, "30 mins", price));
+                            services.add(new Service(sName, SlotBooking.intValue(s.child("duration"), Schedule.DEFAULT_DURATION), price));
                         }
                     }
                     serviceAdapter.notifyDataSetChanged();
+                    findViewById(R.id.tvNoServices).setVisibility(services.isEmpty() ? View.VISIBLE : View.GONE);
                 }
             }
 
             @Override
             public void onCancelled(@NonNull DatabaseError error) {}
         });
-
-        // Setup Reviews
-        rvReviews = findViewById(R.id.rvReviews);
-        rvReviews.setLayoutManager(new LinearLayoutManager(this));
-        List<Review> reviews = new ArrayList<>();
-        reviews.add(new Review("Sarah Jenkins", "2 days ago", "Amazing service!", 5));
-        reviewAdapter = new ReviewAdapter(reviews);
-        rvReviews.setAdapter(reviewAdapter);
 
         btnBookNow.setOnClickListener(v -> {
             String selectedName = "";
@@ -142,7 +121,7 @@ public class SalonDetailsActivity extends AppCompatActivity {
                 if (s.isSelected()) {
                     if (count == 0) selectedName = s.getName();
                     count++;
-                    totalDuration += 30;
+                    totalDuration += s.getDuration();
                 }
             }
 

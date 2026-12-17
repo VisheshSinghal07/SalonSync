@@ -14,7 +14,6 @@ public class TimeSlotAdapter extends RecyclerView.Adapter<TimeSlotAdapter.TimeSl
 
     private List<TimeSlot> timeSlots;
     private OnTimeSlotClickListener listener;
-    private int selectedPosition = -1;
 
     public interface OnTimeSlotClickListener {
         void onTimeSlotClick(TimeSlot timeSlot);
@@ -35,42 +34,21 @@ public class TimeSlotAdapter extends RecyclerView.Adapter<TimeSlotAdapter.TimeSl
     @Override
     public void onBindViewHolder(@NonNull TimeSlotViewHolder holder, int position) {
         TimeSlot slot = timeSlots.get(position);
-        holder.tvTime.setText(slot.getTime());
+        holder.tvTime.setText(slot.getChairs() == 1
+                ? Schedule.format(slot.getStart()) + "\n1 chair left"
+                : Schedule.format(slot.getStart()));
 
-        if (!slot.isAvailable()) {
-            holder.tvTime.setTextColor(Color.parseColor("#CCCCCC"));
-            holder.cardView.setCardBackgroundColor(Color.parseColor("#F9F9F9"));
-            holder.cardView.setStrokeColor(Color.parseColor("#EEEEEE"));
-            holder.itemView.setEnabled(false);
-        } else if (selectedPosition == position) {
-            holder.tvTime.setTextColor(Color.BLACK);
-            holder.cardView.setCardBackgroundColor(Color.parseColor("#F5E6D3"));
-            holder.cardView.setStrokeColor(Color.parseColor("#C49A6C"));
-            holder.itemView.setEnabled(true);
-        } else {
-            holder.tvTime.setTextColor(Color.BLACK);
-            holder.cardView.setCardBackgroundColor(Color.WHITE);
-            holder.cardView.setStrokeColor(Color.parseColor("#EEEEEE"));
-            holder.itemView.setEnabled(true);
-        }
+        int ink = holder.itemView.getContext().getColor(R.color.ink);
+        holder.tvTime.setTextColor(slot.isSelected() ? Color.WHITE : ink);
+        holder.cardView.setCardBackgroundColor(slot.isSelected() ? ink : Color.WHITE);
+        holder.cardView.setStrokeColor(slot.isSelected() ? ink
+                : holder.itemView.getContext().getColor(R.color.outline));
 
         holder.itemView.setOnClickListener(v -> {
-            int previousSelected = selectedPosition;
-            selectedPosition = holder.getAdapterPosition();
-            notifyItemChanged(previousSelected);
-            notifyItemChanged(selectedPosition);
             if (listener != null) {
                 listener.onTimeSlotClick(slot);
             }
         });
-    }
-
-    public void clearSelection() {
-        int previousSelected = selectedPosition;
-        selectedPosition = -1;
-        if (previousSelected != -1) {
-            notifyItemChanged(previousSelected);
-        }
     }
 
     @Override

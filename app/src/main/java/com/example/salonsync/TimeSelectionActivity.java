@@ -2,6 +2,7 @@ package com.example.salonsync;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.view.View;
 import android.widget.Button;
 import android.widget.ImageButton;
 import android.widget.TextView;
@@ -16,6 +17,7 @@ import com.google.firebase.database.DatabaseReference;
 import com.google.firebase.database.FirebaseDatabase;
 import com.google.firebase.database.ValueEventListener;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 public class TimeSelectionActivity extends AppCompatActivity {
@@ -23,10 +25,14 @@ public class TimeSelectionActivity extends AppCompatActivity {
     private String selectedServiceName;
     private int totalDuration;
     private int totalPrice;
-    private String selectedTimeSlot;
+    private TimeSlot selection;
     private TextView tvSelectedService, tvSelectedTime;
     private String salonId, salonName, salonAddress;
-    private String selectedDate = "Tue 13"; // Matching ManageSlotsActivity default
+    private String selectedDate = BookingDates.todayKey();
+
+    private DatabaseReference slotsRef, busyRef;
+    private ValueEventListener slotsListener, busyListener;
+    private DataSnapshot slotsData, busyData;
 
     private List<TimeSlot> morningSlots = new ArrayList<>();
     private List<TimeSlot> afternoonSlots = new ArrayList<>();
@@ -43,11 +49,11 @@ public class TimeSelectionActivity extends AppCompatActivity {
         if (salonId == null) salonId = "LuxeBeautyLounge";
 
         selectedServiceName = getIntent().getStringExtra("service_name");
-        totalDuration = getIntent().getIntExtra("total_duration", 30);
+        totalDuration = getIntent().getIntExtra("total_duration", Schedule.DEFAULT_DURATION);
         totalPrice = getIntent().getIntExtra("total_price", 0);
         
         // Fetch Salon details to pass along
-        DatabaseReference salonRef = FirebaseDatabase.getInstance("https://salonsync-a4c38-default-rtdb.asia-southeast1.firebasedatabase.app/")
+        DatabaseReference salonRef = FirebaseDatabase.getInstance(Db.URL)
                 .getReference("salons").child(salonId);
         salonRef.addListenerForSingleValueEvent(new ValueEventListener() {
             @Override
@@ -66,21 +72,25 @@ public class TimeSelectionActivity extends AppCompatActivity {
 
         tvSelectedService = findViewById(R.id.tvSelectedService);
         tvSelectedTime = findViewById(R.id.tvSelectedTime);
-        tvSelectedService.setText(selectedServiceName);
+        tvSelectedService.setText(selectedServiceName + " • " + Schedule.length(totalDuration));
 
         ImageButton btnBack = findViewById(R.id.btnBack);
         btnBack.setOnClickListener(v -> finish());
 
         Button btnContinue = findViewById(R.id.btnContinue);
         btnContinue.setOnClickListener(v -> {
-            if (selectedTimeSlot != null) {
+            if (selection != null) {
                 Intent intent = new Intent(TimeSelectionActivity.this, PaymentActivity.class);
                 intent.putExtra("salon_id", salonId);
                 intent.putExtra("salon_name", salonName);
                 intent.putExtra("salon_address", salonAddress);
                 intent.putExtra("service_name", selectedServiceName);
                 intent.putExtra("total_price", totalPrice);
-                intent.putExtra("selected_time", selectedDate + " • " + selectedTimeSlot);
+                intent.putExtra("selected_time", BookingDates.display(selectedDate) + " • " + range(selection));
+                intent.putExtra("date_key", selectedDate);
+                intent.putExtra("slot_range", range(selection));
+                intent.putExtra("start_minute", selection.getStart());
+                intent.putExtra("duration", totalDuration);
                 startActivity(intent);
             } else {
                 Toast.makeText(this, "Please select a time slot", Toast.LENGTH_SHORT).show();
@@ -88,6 +98,11 @@ public class TimeSelectionActivity extends AppCompatActivity {
         });
 
         setupRecyclerViews();
+        BookingDates.setupChips(findViewById(R.id.dateContainer), date -> {
+            selectedDate = date;
+            clearSelection();
+            loadSlotsFromFirebase();
+        });
         loadSlotsFromFirebase();
     }
 
@@ -95,50 +110,49 @@ public class TimeSelectionActivity extends AppCompatActivity {
         // Morning
         RecyclerView rvMorning = findViewById(R.id.rvMorningSlots);
         rvMorning.setLayoutManager(new GridLayoutManager(this, 3));
-        morningAdapter = new TimeSlotAdapter(morningSlots, slot -> updateSelection(slot, "morning"));
+        morningAdapter = new TimeSlotAdapter(morningSlots, this::updateSelection);
         rvMorning.setAdapter(morningAdapter);
+        rvMorning.setItemAnimator(null);
 
         // Afternoon
         RecyclerView rvAfternoon = findViewById(R.id.rvAfternoonSlots);
         rvAfternoon.setLayoutManager(new GridLayoutManager(this, 3));
-        afternoonAdapter = new TimeSlotAdapter(afternoonSlots, slot -> updateSelection(slot, "afternoon"));
+        afternoonAdapter = new TimeSlotAdapter(afternoonSlots, this::updateSelection);
         rvAfternoon.setAdapter(afternoonAdapter);
+        rvAfternoon.setItemAnimator(null);
 
         // Evening
         RecyclerView rvEvening = findViewById(R.id.rvEveningSlots);
         rvEvening.setLayoutManager(new GridLayoutManager(this, 3));
-        eveningAdapter = new TimeSlotAdapter(eveningSlots, slot -> updateSelection(slot, "evening"));
+        eveningAdapter = new TimeSlotAdapter(eveningSlots, this::updateSelection);
         rvEvening.setAdapter(eveningAdapter);
+        rvEvening.setItemAnimator(null);
     }
 
     private void loadSlotsFromFirebase() {
-        DatabaseReference slotsRef = FirebaseDatabase.getInstance("https://salonsync-a4c38-default-rtdb.asia-southeast1.firebasedatabase.app/")
-                .getReference("salons").child(salonId).child("slots").child(selectedDate);
+        removeSlotListeners();
+        slotsData = null;
+        busyData = null;
+        showSlots();
 
-        slotsRef.addValueEventListener(new ValueEventListener() {
+        slotsRef = SlotBooking.salon(salonId).child("slots").child(selectedDate);
+        busyRef = SlotBooking.salon(salonId).child("busy").child(selectedDate);
+
+        slotsListener = slotsRef.addValueEventListener(new ValueEventListener() {
             @Override
             public void onDataChange(@NonNull DataSnapshot snapshot) {
-                morningSlots.clear();
-                afternoonSlots.clear();
-                eveningSlots.clear();
+                slotsData = snapshot;
+                showSlots();
+            }
 
-                for (DataSnapshot snap : snapshot.getChildren()) {
-                    String timeRange = snap.child("time").getValue(String.class); // "09:00 AM - 10:00 AM"
-                    String period = snap.child("period").getValue(String.class);
-                    Boolean available = snap.child("available").getValue(Boolean.class);
-                    
-                    if (timeRange != null) {
-                        String startTime = timeRange.split(" - ")[0];
-                        TimeSlot slot = new TimeSlot(startTime, available != null ? available : true);
-                        
-                        if ("morning".equals(period)) morningSlots.add(slot);
-                        else if ("afternoon".equals(period)) afternoonSlots.add(slot);
-                        else eveningSlots.add(slot); // Handle "evening" if salon creates it
-                    }
-                }
-                morningAdapter.notifyDataSetChanged();
-                afternoonAdapter.notifyDataSetChanged();
-                eveningAdapter.notifyDataSetChanged();
+            @Override
+            public void onCancelled(@NonNull DatabaseError error) {}
+        });
+        busyListener = busyRef.addValueEventListener(new ValueEventListener() {
+            @Override
+            public void onDataChange(@NonNull DataSnapshot snapshot) {
+                busyData = snapshot;
+                showSlots();
             }
 
             @Override
@@ -146,48 +160,78 @@ public class TimeSelectionActivity extends AppCompatActivity {
         });
     }
 
-    private void updateSelection(TimeSlot slot, String period) {
-        if ("morning".equals(period)) {
-            if (afternoonAdapter != null) afternoonAdapter.clearSelection();
-            if (eveningAdapter != null) eveningAdapter.clearSelection();
-        } else if ("afternoon".equals(period)) {
-            if (morningAdapter != null) morningAdapter.clearSelection();
-            if (eveningAdapter != null) eveningAdapter.clearSelection();
-        } else if ("evening".equals(period)) {
-            if (morningAdapter != null) morningAdapter.clearSelection();
-            if (afternoonAdapter != null) afternoonAdapter.clearSelection();
-        }
-
-        selectedTimeSlot = slot.getTime();
-        String endTime = calculateEndTime(selectedTimeSlot, totalDuration);
-        tvSelectedTime.setText(selectedDate + " • " + selectedTimeSlot + " - " + endTime + " (" + totalDuration + " mins)");
+    private void removeSlotListeners() {
+        if (slotsListener != null) slotsRef.removeEventListener(slotsListener);
+        if (busyListener != null) busyRef.removeEventListener(busyListener);
     }
 
-    private String calculateEndTime(String startTime, int durationMins) {
-        try {
-            String[] parts = startTime.split("[: ]");
-            int hour = Integer.parseInt(parts[0]);
-            int mins = Integer.parseInt(parts[1]);
-            String period = parts[2];
-
-            if (period.equals("PM") && hour != 12) hour += 12;
-            if (period.equals("AM") && hour == 12) hour = 0;
-
-            int totalStartMins = hour * 60 + mins;
-            int totalEndMins = totalStartMins + durationMins;
-
-            int endHour = (totalEndMins / 60) % 24;
-            int endMins = totalEndMins % 60;
-
-            return formatTime(endHour, endMins);
-        } catch (Exception e) {
-            return "";
-        }
+    @Override
+    protected void onDestroy() {
+        removeSlotListeners();
+        super.onDestroy();
     }
 
-    private String formatTime(int hour, int minutes) {
-        String period = (hour >= 12) ? "PM" : "AM";
-        int displayHour = (hour > 12) ? hour - 12 : (hour == 0 ? 12 : hour);
-        return String.format("%02d:%02d %s", displayHour, minutes, period);
+    /** Lists the start times where the whole visit fits, once hours and bookings have arrived. */
+    private void showSlots() {
+        morningSlots.clear();
+        afternoonSlots.clear();
+        eveningSlots.clear();
+
+        boolean loaded = slotsData != null && busyData != null;
+        boolean selectionStillOpen = false;
+        if (loaded) {
+            List<Schedule.Window> windows = Schedule.windows(slotsData);
+            List<Schedule.Visit> visits = Schedule.visits(busyData.getChildren());
+            for (int start : Schedule.candidates(windows)) {
+                int chairs = Schedule.freeChairs(windows, visits, start, totalDuration);
+                if (chairs < 1 || BookingDates.hasStarted(selectedDate, Schedule.format(start))) continue;
+                TimeSlot slot = new TimeSlot(start, chairs);
+                if (selection != null && selection.getStart() == start) {
+                    slot.setSelected(true);
+                    selection = slot;
+                    selectionStillOpen = true;
+                }
+                if (start < 12 * 60) morningSlots.add(slot);
+                else if (start < 17 * 60) afternoonSlots.add(slot);
+                else eveningSlots.add(slot);
+            }
+            if (!selectionStillOpen) clearSelection();
+        }
+        showSection(R.id.tvMorning, morningSlots);
+        showSection(R.id.tvAfternoon, afternoonSlots);
+        showSection(R.id.tvEvening, eveningSlots);
+        boolean none = morningSlots.isEmpty() && afternoonSlots.isEmpty() && eveningSlots.isEmpty();
+        TextView empty = findViewById(R.id.tvNoTimes);
+        empty.setText("No free time fits " + Schedule.length(totalDuration) + " on this day.");
+        empty.setVisibility(loaded && none ? View.VISIBLE : View.GONE);
+        refreshAdapters();
+    }
+
+    private void showSection(int headingId, List<TimeSlot> slots) {
+        findViewById(headingId).setVisibility(slots.isEmpty() ? View.GONE : View.VISIBLE);
+    }
+
+    private void refreshAdapters() {
+        morningAdapter.notifyDataSetChanged();
+        afternoonAdapter.notifyDataSetChanged();
+        eveningAdapter.notifyDataSetChanged();
+    }
+
+    private void clearSelection() {
+        selection = null;
+        tvSelectedTime.setText("Select a start time");
+    }
+
+    private String range(TimeSlot slot) {
+        return Schedule.format(slot.getStart()) + " - " + Schedule.format(slot.getStart() + totalDuration);
+    }
+
+    private void updateSelection(TimeSlot selected) {
+        for (List<TimeSlot> list : Arrays.asList(morningSlots, afternoonSlots, eveningSlots)) {
+            for (TimeSlot slot : list) slot.setSelected(slot == selected);
+        }
+        refreshAdapters();
+        selection = selected;
+        tvSelectedTime.setText(range(selected));
     }
 }

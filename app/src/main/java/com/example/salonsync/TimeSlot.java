@@ -1,18 +1,18 @@
 package com.example.salonsync;
 
+/** A start time the customer can choose. */
 public class TimeSlot {
-    private String time;
-    private boolean isAvailable;
-    private boolean isSelected;
+    private final int start;
+    private final int chairs;
+    private boolean selected;
 
-    public TimeSlot(String time, boolean isAvailable) {
-        this.time = time;
-        this.isAvailable = isAvailable;
-        this.isSelected = false;
+    TimeSlot(int start, int chairs) {
+        this.start = start;
+        this.chairs = chairs;
     }
 
-    public String getTime() { return time; }
-    public boolean isAvailable() { return isAvailable; }
-    public boolean isSelected() { return isSelected; }
-    public void setSelected(boolean selected) { isSelected = selected; }
+    int getStart() { return start; }
+    int getChairs() { return chairs; }
+    boolean isSelected() { return selected; }
+    void setSelected(boolean selected) { this.selected = selected; }
 }

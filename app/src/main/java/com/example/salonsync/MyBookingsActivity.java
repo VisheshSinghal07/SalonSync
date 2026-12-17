@@ -41,7 +41,7 @@ public class MyBookingsActivity extends AppCompatActivity {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_my_bookings);
 
-        findViewById(R.id.btnBack).setOnClickListener(v -> finish());
+        Nav.customer(this, R.id.nav_bookings);
 
         SharedPreferences prefs = getSharedPreferences("UserProfile", MODE_PRIVATE);
         userPhone = prefs.getString("phone", "");
@@ -53,7 +53,7 @@ public class MyBookingsActivity extends AppCompatActivity {
         adapter = new BookingsAdapter(bookingList);
         rvMyBookings.setAdapter(adapter);
 
-        bookingsRef = FirebaseDatabase.getInstance("https://salonsync-a4c38-default-rtdb.asia-southeast1.firebasedatabase.app/").getReference("bookings");
+        bookingsRef = FirebaseDatabase.getInstance(Db.URL).getReference("bookings");
         loadMyBookings();
     }
 
@@ -69,13 +69,13 @@ public class MyBookingsActivity extends AppCompatActivity {
                     }
                 }
                 adapter.notifyDataSetChanged();
-                if (bookingList.isEmpty()) {
-                    Toast.makeText(MyBookingsActivity.this, "No bookings found", Toast.LENGTH_SHORT).show();
-                }
+                findViewById(R.id.progress).setVisibility(View.GONE);
+                findViewById(R.id.tvEmpty).setVisibility(bookingList.isEmpty() ? View.VISIBLE : View.GONE);
             }
 
             @Override
             public void onCancelled(@NonNull DatabaseError error) {
+                findViewById(R.id.progress).setVisibility(View.GONE);
                 Toast.makeText(MyBookingsActivity.this, "Failed to load bookings", Toast.LENGTH_SHORT).show();
             }
         });
@@ -86,8 +86,7 @@ public class MyBookingsActivity extends AppCompatActivity {
                 .setTitle("Cancel Booking")
                 .setMessage("Are you sure you want to cancel this booking? It will be deleted permanently.")
                 .setPositiveButton("Yes", (dialog, which) -> {
-                    bookingsRef.child(booking.getBookingId()).removeValue()
-                            .addOnSuccessListener(aVoid -> Toast.makeText(MyBookingsActivity.this, "Booking Cancelled and Deleted", Toast.LENGTH_SHORT).show());
+                    SlotBooking.cancel(booking, () -> Toast.makeText(MyBookingsActivity.this, "Booking Cancelled and Deleted", Toast.LENGTH_SHORT).show());
                 })
                 .setNegativeButton("No", null)
                 .show();
@@ -117,16 +116,11 @@ public class MyBookingsActivity extends AppCompatActivity {
             holder.tvPrice.setText("₹" + booking.getPrice());
             holder.tvStatus.setText(booking.getStatus());
 
-            if ("Cancelled".equalsIgnoreCase(booking.getStatus())) {
-                holder.btnCancel.setEnabled(false);
-                holder.btnCancel.setText("Cancelled");
-                holder.tvStatus.setTextColor(0xFFD32F2F);
-                holder.tvStatus.setBackgroundResource(0); // Optional: change background
-            } else {
-                holder.btnCancel.setEnabled(true);
-                holder.btnCancel.setText("Cancel Booking");
-                holder.btnCancel.setOnClickListener(v -> showCancelDialog(booking));
-            }
+            boolean cancelled = "Cancelled".equalsIgnoreCase(booking.getStatus());
+            holder.tvStatus.setTextColor(getColor(cancelled ? R.color.danger : R.color.success));
+            holder.btnCancel.setEnabled(!cancelled);
+            holder.btnCancel.setText(cancelled ? "Cancelled" : "Cancel booking");
+            holder.btnCancel.setOnClickListener(v -> showCancelDialog(booking));
         }
 
         @Override

@@ -1,239 +1,38 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:background="#F5F5F5">
+<androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
+android:layout_width="match_parent" android:layout_height="match_parent" android:background="@color/background">
+<com.google.android.material.appbar.AppBarLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:background="@color/background" android:outlineProvider="none" app:elevation="0dp" app:liftOnScroll="false">
+<LinearLayout android:layout_width="match_parent" app:layout_scrollFlags="scroll|enterAlways|snap" android:layout_height="76dp" android:orientation="horizontal" android:gravity="center_vertical" android:paddingStart="16dp" android:paddingEnd="8dp">
 
-    <!-- Scroll Content -->
-    <ScrollView
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:fillViewport="true"
-        app:layout_constraintBottom_toTopOf="@+id/bottom_navigation"
-        app:layout_constraintTop_toTopOf="parent">
+<TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="4dp" android:text="Opening hours" style="@style/Text.Title" android:textSize="32sp" />
 
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:padding="16dp">
-
-            <!-- Title -->
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Manage Slots"
-                android:textColor="#1A1A1A"
-                android:textSize="24sp"
-                android:textStyle="bold" />
-
-            <!-- Date Selector -->
-            <HorizontalScrollView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="16dp"
-                android:scrollbars="none">
-
-                <LinearLayout
-                    android:id="@+id/dateContainer"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal">
-
-                    <TextView
-                        android:id="@+id/day1"
-                        style="@style/dayBox"
-                        android:text="Mon\n12" />
-
-                    <TextView
-                        android:id="@+id/day2"
-                        style="@style/dayBoxSelected"
-                        android:text="Tue\n13" />
-
-                    <TextView
-                        android:id="@+id/day3"
-                        style="@style/dayBox"
-                        android:text="Wed\n14" />
-
-                    <TextView
-                        android:id="@+id/day4"
-                        style="@style/dayBox"
-                        android:text="Thu\n15" />
-
-                    <TextView
-                        android:id="@+id/day5"
-                        style="@style/dayBox"
-                        android:text="Fri\n16" />
-
-                    <TextView
-                        android:id="@+id/day6"
-                        style="@style/dayBox"
-                        android:text="Sat\n17" />
-                </LinearLayout>
-            </HorizontalScrollView>
-
-
-
-            <!-- Morning Header -->
-            <RelativeLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="24dp">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Morning Slots"
-                    android:textColor="#1A1A1A"
-                    android:textSize="16sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:id="@+id/btnAddMorningSlot"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_alignParentEnd="true"
-                    android:clickable="true"
-                    android:focusable="true"
-                    android:text="+ Add Slot"
-                    android:textColor="#C19A6B"
-                    android:textStyle="bold" />
-            </RelativeLayout>
-
-            <!-- MORNING SLOTS CONTAINER -->
-            <LinearLayout
-                android:id="@+id/morningSlotsContainer"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical" />
-
-            <!-- Afternoon Header -->
-            <RelativeLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="32dp">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Afternoon Slots"
-                    android:textColor="#1A1A1A"
-                    android:textSize="16sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:id="@+id/btnAddAfternoonSlot"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_alignParentEnd="true"
-                    android:clickable="true"
-                    android:focusable="true"
-                    android:text="+ Add Slot"
-                    android:textColor="#C19A6B"
-                    android:textStyle="bold" />
-            </RelativeLayout>
-
-            <!-- AFTERNOON SLOTS CONTAINER -->
-            <LinearLayout
-                android:id="@+id/afternoonSlotsContainer"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical" />
-
-            <!-- Evening Header -->
-            <RelativeLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="32dp">
-
-                <TextView
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Evening Slots"
-                    android:textColor="#1A1A1A"
-                    android:textSize="16sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:id="@+id/btnAddEveningSlot"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_alignParentEnd="true"
-                    android:clickable="true"
-                    android:focusable="true"
-                    android:text="+ Add Slot"
-                    android:textColor="#C19A6B"
-                    android:textStyle="bold" />
-            </RelativeLayout>
-
-            <!-- EVENING SLOTS CONTAINER -->
-            <LinearLayout
-                android:id="@+id/eveningSlotsContainer"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical" />
-
-            <Button
-                android:id="@+id/btnSaveSlots"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="32dp"
-                android:layout_marginBottom="24dp"
-                android:backgroundTint="#C19A6B"
-                android:text="Save All Slots"
-                android:textColor="#FFFFFF" />
-
-        </LinearLayout>
-    </ScrollView>
-
-    <!-- Bottom Navigation -->
-    <LinearLayout
-        android:id="@+id/bottom_navigation"
-        android:layout_width="match_parent"
-        android:layout_height="65dp"
-        android:background="#FFFFFF"
-        android:elevation="8dp"
-        android:gravity="center_vertical"
-        android:orientation="horizontal"
-        app:layout_constraintBottom_toBottomOf="parent">
-
-        <TextView
-            android:id="@+id/navDashboard"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:text="Dashboard"
-            android:textAlignment="center"
-            android:textColor="#757575" />
-
-        <TextView
-            android:id="@+id/navBookings"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:text="Bookings"
-            android:textAlignment="center"
-            android:textColor="#757575" />
-
-        <TextView
-            android:id="@+id/navServices"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:text="Slots"
-            android:textAlignment="center"
-            android:textColor="#C19A6B"
-            android:textStyle="bold" />
-
-        <TextView
-            android:id="@+id/navSalon"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:text="Salon"
-            android:textAlignment="center"
-            android:textColor="#757575" />
-    </LinearLayout>
-
-</androidx.constraintlayout.widget.ConstraintLayout>
+</LinearLayout>
+</com.google.android.material.appbar.AppBarLayout>
+<androidx.core.widget.NestedScrollView android:layout_width="match_parent" android:layout_height="match_parent" app:layout_behavior="@string/appbar_scrolling_view_behavior" android:fillViewport="true">
+<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:paddingStart="20dp" android:paddingEnd="20dp" android:paddingTop="20dp" android:paddingBottom="200dp" >
+<TextView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="16dp" android:text="Set when you are open and how many chairs you have. Customers only see start times where their services fit." style="@style/Text.Muted" />
+<HorizontalScrollView android:layout_width="match_parent" android:layout_height="wrap_content" android:scrollbars="none">
+<LinearLayout android:id="@+id/dateContainer" android:layout_width="wrap_content" android:layout_height="wrap_content" android:orientation="horizontal" />
+</HorizontalScrollView>
+<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginTop="20dp">
+<TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Morning" style="@style/Text.Section" />
+<com.google.android.material.button.MaterialButton style="@style/Widget.Material3.Button.TextButton" android:id="@+id/btnAddMorningSlot" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="+ Add hours" />
+</LinearLayout>
+<LinearLayout android:id="@+id/morningSlotsContainer" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" />
+<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginTop="20dp">
+<TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Afternoon" style="@style/Text.Section" />
+<com.google.android.material.button.MaterialButton style="@style/Widget.Material3.Button.TextButton" android:id="@+id/btnAddAfternoonSlot" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="+ Add hours" />
+</LinearLayout>
+<LinearLayout android:id="@+id/afternoonSlotsContainer" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" />
+<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:layout_marginTop="20dp">
+<TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:text="Evening" style="@style/Text.Section" />
+<com.google.android.material.button.MaterialButton style="@style/Widget.Material3.Button.TextButton" android:id="@+id/btnAddEveningSlot" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="+ Add hours" />
+</LinearLayout>
+<LinearLayout android:id="@+id/eveningSlotsContainer" android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" />
+</LinearLayout>
+</androidx.core.widget.NestedScrollView>
+<com.google.android.material.button.MaterialButton android:id="@+id/btnSaveSlots" android:layout_width="match_parent" android:layout_gravity="bottom" android:layout_marginHorizontal="16dp" android:layout_marginBottom="100dp" android:layout_height="56dp" android:insetTop="0dp" android:insetBottom="0dp" android:layout_marginTop="0dp" android:text="Save hours" android:textSize="16sp" app:cornerRadius="28dp" />
+<com.google.android.material.card.MaterialCardView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_gravity="bottom" android:layout_marginHorizontal="16dp" android:layout_marginBottom="12dp" app:cardBackgroundColor="@color/glass" app:cardCornerRadius="34dp" app:cardElevation="0dp" app:strokeColor="@color/glass_edge" app:strokeWidth="1dp">
+<com.google.android.material.bottomnavigation.BottomNavigationView android:id="@+id/bottom_navigation" android:layout_width="match_parent" android:layout_height="wrap_content" android:background="@android:color/transparent" android:minHeight="68dp" app:elevation="0dp" app:itemIconTint="@color/tab_tint" app:itemTextColor="@color/tab_tint" app:labelVisibilityMode="labeled" app:menu="@menu/admin_nav_menu" />
+</com.google.android.material.card.MaterialCardView>
+</androidx.coordinatorlayout.widget.CoordinatorLayout>

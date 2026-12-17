@@ -4,11 +4,9 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.widget.Button;
 import android.widget.EditText;
-import android.widget.ImageButton;
 import android.widget.Toast;
 import androidx.appcompat.app.AppCompatActivity;
 
-import android.content.SharedPreferences;
 import com.google.firebase.database.DataSnapshot;
 import com.google.firebase.database.DatabaseError;
 import com.google.firebase.database.DatabaseReference;
@@ -20,7 +18,6 @@ public class LoginPage extends AppCompatActivity {
 
     private EditText etEmail, etPassword;
     private Button btnLogin;
-    private ImageButton btnBack;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -30,9 +27,9 @@ public class LoginPage extends AppCompatActivity {
         etEmail = findViewById(R.id.etEmail);
         etPassword = findViewById(R.id.etPassword);
         btnLogin = findViewById(R.id.btnLogin);
-        btnBack = findViewById(R.id.btnBack);
 
-        btnBack.setOnClickListener(v -> finish());
+        findViewById(R.id.tvSignup).setOnClickListener(v ->
+                startActivity(new Intent(this, SignupActivity.class)));
 
         btnLogin.setOnClickListener(v -> {
             String input = etEmail.getText().toString().trim();
@@ -54,7 +51,7 @@ public class LoginPage extends AppCompatActivity {
         }
 
         // Handle User Login (by Phone)
-        DatabaseReference reference = FirebaseDatabase.getInstance("https://salonsync-a4c38-default-rtdb.asia-southeast1.firebasedatabase.app/")
+        DatabaseReference reference = FirebaseDatabase.getInstance(Db.URL)
                 .getReference("users");
 
         reference.child(input).addListenerForSingleValueEvent(new ValueEventListener() {
@@ -64,18 +61,12 @@ public class LoginPage extends AppCompatActivity {
                     String dbPassword = snapshot.child("password").getValue(String.class);
                     if (dbPassword != null && dbPassword.equals(password)) {
                         
-                        // Save to SharedPreferences for Profile page
-                        SharedPreferences prefs = getSharedPreferences("UserProfile", MODE_PRIVATE);
-                        SharedPreferences.Editor editor = prefs.edit();
-                        editor.putString("name", snapshot.child("name").getValue(String.class));
-                        editor.putString("phone", snapshot.child("phone").getValue(String.class));
-                        editor.putString("city", snapshot.child("city").getValue(String.class));
-                        editor.putString("gender", snapshot.child("gender").getValue(String.class));
-                        editor.apply();
-
-                        Toast.makeText(LoginPage.this, "Login Successful", Toast.LENGTH_SHORT).show();
-                        startActivity(new Intent(LoginPage.this, HomePage.class));
-                        finish();
+                        Session.loginUser(LoginPage.this,
+                                snapshot.child("name").getValue(String.class),
+                                snapshot.child("phone").getValue(String.class),
+                                snapshot.child("city").getValue(String.class),
+                                snapshot.child("gender").getValue(String.class));
+                        Session.openStartScreen(LoginPage.this);
                     } else {
                         Toast.makeText(LoginPage.this, "Invalid Password", Toast.LENGTH_SHORT).show();
                     }
@@ -92,7 +83,7 @@ public class LoginPage extends AppCompatActivity {
     }
 
     private void checkAdmin(String inputEmail, String inputPassword) {
-        DatabaseReference adminRef = FirebaseDatabase.getInstance("https://salonsync-a4c38-default-rtdb.asia-southeast1.firebasedatabase.app/")
+        DatabaseReference adminRef = FirebaseDatabase.getInstance(Db.URL)
                 .getReference("admin");
 
         adminRef.addListenerForSingleValueEvent(new ValueEventListener() {
@@ -103,9 +94,8 @@ public class LoginPage extends AppCompatActivity {
                     String dbPassword = snapshot.child("password").getValue(String.class);
                     
                     if (inputEmail.equalsIgnoreCase(dbEmail) && inputPassword.equals(dbPassword)) {
-                        Toast.makeText(LoginPage.this, "Admin Login Successful", Toast.LENGTH_SHORT).show();
-                        startActivity(new Intent(LoginPage.this, Dashboard.class));
-                        finish();
+                        Session.loginAdmin(LoginPage.this);
+                        Session.openStartScreen(LoginPage.this);
                     } else {
                         Toast.makeText(LoginPage.this, "Invalid Admin Credentials", Toast.LENGTH_SHORT).show();
                     }

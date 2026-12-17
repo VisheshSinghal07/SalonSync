@@ -11,7 +11,6 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
-import androidx.core.content.ContextCompat;
 
 import java.util.Calendar;
 
@@ -26,8 +25,16 @@ public class ManageSlotsActivity extends AppCompatActivity {
 
     LinearLayout morningSlotsContainer, afternoonSlotsContainer, eveningSlotsContainer;
     LinearLayout dateContainer;
-    String selectedDate = "Tue 13"; // Default for now, matching the pre-selected UI
+    String selectedDate = BookingDates.todayKey();
     DatabaseReference salonRef;
+
+    private final String openedOn = BookingDates.todayKey();
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (!openedOn.equals(BookingDates.todayKey())) recreate();
+    }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -39,7 +46,7 @@ public class ManageSlotsActivity extends AppCompatActivity {
         eveningSlotsContainer = findViewById(R.id.eveningSlotsContainer);
 
         // Firebase reference
-        salonRef = FirebaseDatabase.getInstance("https://salonsync-a4c38-default-rtdb.asia-southeast1.firebasedatabase.app/")
+        salonRef = FirebaseDatabase.getInstance(Db.URL)
                 .getReference("salons").child("LuxeBeautyLounge");
 
         // Add Slot Listeners
@@ -69,7 +76,7 @@ public class ManageSlotsActivity extends AppCompatActivity {
             slotsList.add(getSlotData(eveningSlotsContainer.getChildAt(i), "evening"));
         }
 
-        salonRef.child("slots").child(selectedDate.replace("\n", " ")).setValue(slotsList)
+        salonRef.child("slots").child(selectedDate).setValue(slotsList)
                 .addOnSuccessListener(aVoid -> Toast.makeText(this, "Slots saved successfully!", Toast.LENGTH_SHORT).show())
                 .addOnFailureListener(e -> Toast.makeText(this, "Error: " + e.getMessage(), Toast.LENGTH_SHORT).show());
     }
@@ -95,7 +102,10 @@ public class ManageSlotsActivity extends AppCompatActivity {
         afternoonSlotsContainer.removeAllViews();
         eveningSlotsContainer.removeAllViews();
 
-        salonRef.child("slots").child(selectedDate.replace("\n", " ")).get().addOnCompleteListener(task -> {
+        String requestedDate = selectedDate;
+        salonRef.child("slots").child(requestedDate).get().addOnCompleteListener(task -> {
+            // Ignore a late reply for a date the admin has already left.
+            if (!requestedDate.equals(selectedDate)) return;
             if (task.isSuccessful() && task.getResult().exists()) {
                 for (com.google.firebase.database.DataSnapshot snap : task.getResult().getChildren()) {
                     String time = snap.child("time").getValue(String.class);
@@ -123,7 +133,7 @@ public class ManageSlotsActivity extends AppCompatActivity {
     }
 
     private void addSlotToContainer(LinearLayout container, String startTime, String endTime, int capacity) {
-        View slotView = LayoutInflater.from(this).inflate(R.layout.item_manage_slot_card, null);
+        View slotView = LayoutInflater.from(this).inflate(R.layout.item_manage_slot_card, container, false);
         
         TextView tvTimeRange = slotView.findViewById(R.id.tvTimeRange);
         tvTimeRange.setText(startTime + " - " + endTime);
@@ -154,16 +164,31 @@ public class ManageSlotsActivity extends AppCompatActivity {
         int minute = mcurrentTime.get(Calendar.MINUTE);
         TimePickerDialog mTimePicker = new TimePickerDialog(this, (timePicker, selectedHour, selectedMinute) -> {
             String time = formatTime(selectedHour, selectedMinute);
-            String endTime = formatTime(selectedHour + 1, selectedMinute); 
+            String endTime = formatTime((selectedHour + 1) % 24, selectedMinute);
             LinearLayout container;
             if ("morning".equals(period)) container = morningSlotsContainer;
             else if ("afternoon".equals(period)) container = afternoonSlotsContainer;
             else container = eveningSlotsContainer;
             
+            if (hasSlot(time + " - " + endTime)) {
+                Toast.makeText(this, "That slot already exists", Toast.LENGTH_SHORT).show();
+                return;
+            }
             addSlotToContainer(container, time, endTime, 4);
         }, hour, minute, false);
         mTimePicker.setTitle("Select Start Time");
         mTimePicker.show();
+    }
+
+    // Booked places are counted per time range, so a range may appear only once a day.
+    private boolean hasSlot(String range) {
+        for (LinearLayout container : new LinearLayout[]{morningSlotsContainer, afternoonSlotsContainer, eveningSlotsContainer}) {
+            for (int i = 0; i < container.getChildCount(); i++) {
+                TextView tv = container.getChildAt(i).findViewById(R.id.tvTimeRange);
+                if (range.contentEquals(tv.getText())) return true;
+            }
+        }
+        return false;
     }
 
     private String formatTime(int hour, int minute) {
@@ -175,36 +200,13 @@ public class ManageSlotsActivity extends AppCompatActivity {
 
     private void setupDateSelector() {
         dateContainer = findViewById(R.id.dateContainer);
-        for (int i = 0; i < dateContainer.getChildCount(); i++) {
-            View child = dateContainer.getChildAt(i);
-            if (child instanceof TextView) {
-                child.setOnClickListener(v -> {
-                    for (int j = 0; j < dateContainer.getChildCount(); j++) {
-                        View c = dateContainer.getChildAt(j);
-                        c.setBackground(ContextCompat.getDrawable(this, R.drawable.card_bg));
-                        ((TextView)c).setTextColor(0xFF555555);
-                    }
-                    v.setBackgroundColor(0xFFC19A6B);
-                    ((TextView)v).setTextColor(0xFFFFFFFF);
-                    selectedDate = ((TextView) v).getText().toString();
-                    loadSlotsFromFirebase();
-                });
-            }
-        }
+        BookingDates.setupChips(dateContainer, date -> {
+            selectedDate = date;
+            loadSlotsFromFirebase();
+        });
     }
 
     private void setupNavigation() {
-        findViewById(R.id.navDashboard).setOnClickListener(v -> {
-            startActivity(new Intent(this, Dashboard.class));
-            finish();
-        });
-        findViewById(R.id.navBookings).setOnClickListener(v -> {
-            startActivity(new Intent(this, AdminBookingsActivity.class));
-            finish();
-        });
-        findViewById(R.id.navSalon).setOnClickListener(v -> {
-            startActivity(new Intent(this, AdminSalonProfileActivity.class));
-            finish();
-        });
+        Nav.admin(this, R.id.navServices);
     }
 }

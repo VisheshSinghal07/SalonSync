@@ -1,9 +1,6 @@
 package com.example.salonsync;
 
 import android.content.Intent;
-import android.graphics.Bitmap;
-import android.graphics.BitmapFactory;
-import android.util.Base64;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -11,7 +8,6 @@ import android.widget.ImageView;
 import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
-import com.bumptech.glide.Glide;
 import java.util.List;
 
 public class SalonAdapter extends RecyclerView.Adapter<SalonAdapter.SalonViewHolder> {
@@ -33,20 +29,9 @@ public class SalonAdapter extends RecyclerView.Adapter<SalonAdapter.SalonViewHol
     public void onBindViewHolder(@NonNull SalonViewHolder holder, int position) {
         Salon salon = salonList.get(position);
         holder.tvName.setText(salon.getName());
-        holder.tvDetails.setText(salon.getRating());
+        holder.tvDetails.setText(salon.getRating() == null ? "New" : "★ " + salon.getRating());
 
-        // Decode and show Base64 image if it exists, otherwise use fallback
-        if (salon.getImageUrl() != null && salon.getImageUrl().length() > 100) {
-            try {
-                byte[] decodedString = Base64.decode(salon.getImageUrl(), Base64.DEFAULT);
-                Bitmap decodedByte = BitmapFactory.decodeByteArray(decodedString, 0, decodedString.length);
-                holder.ivImage.setImageBitmap(decodedByte);
-            } catch (Exception e) {
-                holder.ivImage.setImageResource(R.drawable.salon);
-            }
-        } else {
-            holder.ivImage.setImageResource(R.drawable.salon);
-        }
+        SalonImages.show(holder.ivImage, salon.getImageUrl());
 
         holder.itemView.setOnClickListener(v -> {
             Intent intent = new Intent(v.getContext(), SalonDetailsActivity.class);
@@ -54,9 +39,6 @@ public class SalonAdapter extends RecyclerView.Adapter<SalonAdapter.SalonViewHol
             intent.putExtra("salon_name", salon.getName());
             v.getContext().startActivity(intent);
         });
-
-        // Use Glide or Picasso here to load images from your Node.js server
-        // Example: Glide.with(holder.itemView.getContext()).load(salon.getImageUrl()).into(holder.ivImage);
     }
 
     @Override

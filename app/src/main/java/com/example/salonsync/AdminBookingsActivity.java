@@ -2,7 +2,6 @@ package com.example.salonsync;
 
 import android.app.AlertDialog;
 import android.content.Intent;
-import android.graphics.Color;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -43,7 +42,7 @@ public class AdminBookingsActivity extends AppCompatActivity {
         adapter = new BookingAdapter(bookingList);
         rvBookings.setAdapter(adapter);
 
-        bookingsRef = FirebaseDatabase.getInstance("https://salonsync-a4c38-default-rtdb.asia-southeast1.firebasedatabase.app/").getReference("bookings");
+        bookingsRef = FirebaseDatabase.getInstance(Db.URL).getReference("bookings");
         loadBookings();
 
         setupNavigation();
@@ -61,30 +60,19 @@ public class AdminBookingsActivity extends AppCompatActivity {
                     }
                 }
                 adapter.notifyDataSetChanged();
+                findViewById(R.id.progress).setVisibility(View.GONE);
+                findViewById(R.id.tvEmpty).setVisibility(bookingList.isEmpty() ? View.VISIBLE : View.GONE);
             }
 
             @Override
             public void onCancelled(@NonNull DatabaseError error) {
-                // Handle error
+                findViewById(R.id.progress).setVisibility(View.GONE);
             }
         });
     }
 
     private void setupNavigation() {
-        findViewById(R.id.navDashboard).setOnClickListener(v -> {
-            startActivity(new Intent(this, Dashboard.class));
-            finish();
-        });
-        
-        findViewById(R.id.navServices).setOnClickListener(v -> {
-            startActivity(new Intent(this, ManageSlotsActivity.class));
-            finish();
-        });
-
-        findViewById(R.id.navSalon).setOnClickListener(v -> {
-            startActivity(new Intent(this, AdminSalonProfileActivity.class));
-            finish();
-        });
+        Nav.admin(this, R.id.navBookings);
     }
 
     // Reuse adapter logic for simplicity in this activity
@@ -110,20 +98,15 @@ public class AdminBookingsActivity extends AppCompatActivity {
             holder.time.setText(booking.getDateTime());
             holder.status.setText(booking.getStatus());
 
-            if ("Cancelled".equalsIgnoreCase(booking.getStatus())) {
-                holder.status.setBackgroundColor(Color.parseColor("#FFEBEE"));
-                holder.status.setTextColor(Color.parseColor("#D32F2F"));
-            } else {
-                holder.status.setBackgroundColor(Color.parseColor("#FFF3E0"));
-                holder.status.setTextColor(Color.parseColor("#E65100"));
-            }
+            boolean cancelled = "Cancelled".equalsIgnoreCase(booking.getStatus());
+            holder.status.setTextColor(getColor(cancelled ? R.color.danger : R.color.success));
 
             holder.itemView.setOnLongClickListener(v -> {
                 new AlertDialog.Builder(AdminBookingsActivity.this)
                         .setTitle("Delete Booking")
                         .setMessage("Are you sure you want to delete this booking?")
                         .setPositiveButton("Delete", (dialog, which) -> {
-                            bookingsRef.child(booking.getBookingId()).removeValue();
+                            SlotBooking.cancel(booking, null);
                         })
                         .setNegativeButton("Cancel", null)
                         .show();

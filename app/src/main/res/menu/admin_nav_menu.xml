@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:id="@+id/navDashboard" android:icon="@drawable/ic_dashboard" android:title="Dashboard" />
+    <item android:id="@+id/navBookings" android:icon="@drawable/ic_calendar" android:title="Bookings" />
+    <item android:id="@+id/navServices" android:icon="@drawable/ic_clock" android:title="Slots" />
+    <item android:id="@+id/navSalon" android:icon="@drawable/ic_store" android:title="Salon" />
+</menu>

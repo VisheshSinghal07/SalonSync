@@ -1,6 +1,7 @@
 package com.example.salonsync;
 
 import android.content.Intent;
+import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.view.View;
 import android.widget.Button;
@@ -18,13 +19,17 @@ import com.google.firebase.database.DatabaseReference;
 import com.google.firebase.database.FirebaseDatabase;
 import com.google.firebase.database.ValueEventListener;
 
+import java.util.HashMap;
+import java.util.Map;
+
 public class PaymentActivity extends AppCompatActivity {
 
     RadioButton cardOption, applePayOption;
     Button payNowBtn;
     TextView tvSalonName, tvSalonAddress, tvBookingService, tvBookingDateTime, tvPriceLabel, tvPriceValue, tvTaxValue, tvTotalValue;
     private String serviceName, selectedTime, salonId, salonNameIntent, salonAddressIntent;
-    private int totalPrice;
+    private String dateKey, slotRange;
+    private int totalPrice, startMinute, duration;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -38,6 +43,10 @@ public class PaymentActivity extends AppCompatActivity {
         serviceName = getIntent().getStringExtra("service_name");
         selectedTime = getIntent().getStringExtra("selected_time");
         totalPrice = getIntent().getIntExtra("total_price", 0);
+        dateKey = getIntent().getStringExtra("date_key");
+        slotRange = getIntent().getStringExtra("slot_range");
+        startMinute = getIntent().getIntExtra("start_minute", 0);
+        duration = getIntent().getIntExtra("duration", Schedule.DEFAULT_DURATION);
 
         // Initialize views
         cardOption = findViewById(R.id.cardOption);
@@ -66,11 +75,11 @@ public class PaymentActivity extends AppCompatActivity {
         tvPriceValue.setText("₹" + basePrice);
         tvTaxValue.setText("₹" + tax);
         tvTotalValue.setText("₹" + totalPrice);
-        payNowBtn.setText("Pay Now ₹" + totalPrice);
+        payNowBtn.setText("Pay now ₹" + totalPrice);
 
         // Fetch Salon details from Firebase if not passed correctly via intent
         if (salonId != null && (salonNameIntent == null || salonAddressIntent == null)) {
-            DatabaseReference salonRef = FirebaseDatabase.getInstance("https://salonsync-a4c38-default-rtdb.asia-southeast1.firebasedatabase.app/").getReference("salons").child(salonId);
+            DatabaseReference salonRef = FirebaseDatabase.getInstance(Db.URL).getReference("salons").child(salonId);
             salonRef.addListenerForSingleValueEvent(new ValueEventListener() {
                 @Override
                 public void onDataChange(@NonNull DataSnapshot snapshot) {
@@ -100,7 +109,7 @@ public class PaymentActivity extends AppCompatActivity {
                 if (cardOption.isChecked()) {
                     method = "Card";
                 } else if (applePayOption.isChecked()) {
-                    method = "Apple Pay";
+                    method = "UPI";
                 } else {
                     method = "None";
                 }
@@ -109,15 +118,47 @@ public class PaymentActivity extends AppCompatActivity {
                         "Processing payment via " + method,
                         Toast.LENGTH_SHORT).show();
 
-                // Navigate to Confirmation Screen
+                bookSlot();
+            }
+        });
+    }
+
+    private void bookSlot() {
+        // Disabled until the result is known, so one tap makes one booking.
+        payNowBtn.setEnabled(false);
+
+        SharedPreferences prefs = getSharedPreferences("UserProfile", MODE_PRIVATE);
+        Map<String, Object> booking = new HashMap<>();
+        booking.put("userId", prefs.getString("phone", "unknown_user"));
+        booking.put("userName", prefs.getString("name", "User"));
+        booking.put("salonId", salonId);
+        booking.put("salonName", tvSalonName.getText().toString());
+        booking.put("salonAddress", tvSalonAddress.getText().toString());
+        booking.put("service", serviceName);
+        booking.put("dateTime", selectedTime);
+        booking.put("date", dateKey);
+        booking.put("slot", slotRange);
+        booking.put("duration", duration);
+        booking.put("price", String.valueOf(totalPrice));
+        booking.put("status", "Upcoming");
+
+        SlotBooking.book(salonId, dateKey, startMinute, duration, booking, new SlotBooking.Callback() {
+            @Override
+            public void onBooked() {
                 Intent intent = new Intent(PaymentActivity.this, BookingConfirmationActivity.class);
-                intent.putExtra("salon_id", salonId);
                 intent.putExtra("salon_name", tvSalonName.getText().toString());
                 intent.putExtra("salon_address", tvSalonAddress.getText().toString());
                 intent.putExtra("service", serviceName);
                 intent.putExtra("time", selectedTime);
                 intent.putExtra("price", String.valueOf(totalPrice));
                 startActivity(intent);
+                finish();
+            }
+
+            @Override
+            public void onFailed(String reason) {
+                payNowBtn.setEnabled(true);
+                Toast.makeText(PaymentActivity.this, reason, Toast.LENGTH_LONG).show();
             }
         });
     }

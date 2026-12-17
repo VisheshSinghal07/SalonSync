@@ -1,6 +1,6 @@
 package com.example.salonsync;
 
-import android.content.Intent;
+import android.view.View;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
@@ -35,8 +35,12 @@ public class HomePage extends AppCompatActivity {
         recyclerView.setAdapter(adapter);
 
         // Firebase reference
-        salonsRef = FirebaseDatabase.getInstance("https://salonsync-a4c38-default-rtdb.asia-southeast1.firebasedatabase.app/")
+        salonsRef = FirebaseDatabase.getInstance(Db.URL)
                 .getReference("salons");
+
+        String name = getSharedPreferences("UserProfile", MODE_PRIVATE).getString("name", "").trim();
+        ((android.widget.TextView) findViewById(R.id.tvGreeting))
+                .setText(name.isEmpty() ? "Hello" : "Hello, " + name.split(" ")[0]);
 
         loadSalons();
 
@@ -53,21 +57,7 @@ public class HomePage extends AppCompatActivity {
             public void afterTextChanged(Editable s) {}
         });
 
-        // Bottom Navigation Logic
-        com.google.android.material.bottomnavigation.BottomNavigationView bottomNav = findViewById(R.id.bottomNavigation);
-        bottomNav.setOnItemSelectedListener(item -> {
-            int id = item.getItemId();
-            if (id == R.id.nav_profile) {
-                startActivity(new Intent(this, ViewProfileActivity.class));
-                return true;
-            } else if (id == R.id.nav_bookings) {
-                startActivity(new Intent(this, MyBookingsActivity.class));
-                return true;
-            } else if (id == R.id.nav_home) {
-                return true;
-            }
-            return true;
-        });
+        Nav.customer(this, R.id.nav_home);
     }
 
     private void loadSalons() {
@@ -90,11 +80,16 @@ public class HomePage extends AppCompatActivity {
                         salonList.add(new Salon(id, name, rating, image));
                     }
                 }
-                adapter.notifyDataSetChanged();
+                findViewById(R.id.progress).setVisibility(View.GONE);
+                // Re-apply the search, so new data does not leave a stale list.
+                filter(((EditText) findViewById(R.id.etSearch)).getText().toString());
             }
 
             @Override
-            public void onCancelled(@NonNull DatabaseError error) {}
+            public void onCancelled(@NonNull DatabaseError error) {
+                findViewById(R.id.progress).setVisibility(View.GONE);
+                android.widget.Toast.makeText(HomePage.this, "Could not load salons", android.widget.Toast.LENGTH_SHORT).show();
+            }
         });
     }
 
@@ -106,5 +101,6 @@ public class HomePage extends AppCompatActivity {
             }
         }
         adapter.filterList(filteredList);
+        findViewById(R.id.tvEmpty).setVisibility(filteredList.isEmpty() ? View.VISIBLE : View.GONE);
     }
 }

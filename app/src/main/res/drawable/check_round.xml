@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_checked="true">
+        <layer-list>
+            <item><shape android:shape="oval"><size android:width="24dp" android:height="24dp"/><solid android:color="@color/ink"/></shape></item>
+            <item>
+                <vector android:width="24dp" android:height="24dp" android:viewportWidth="24" android:viewportHeight="24">
+                    <path android:pathData="M7,12.5l3.2,3.2L17,9" android:strokeColor="@color/gold" android:strokeWidth="2.2" android:strokeLineCap="round" android:strokeLineJoin="round"/>
+                </vector>
+            </item>
+        </layer-list>
+    </item>
+    <item><shape android:shape="oval"><size android:width="24dp" android:height="24dp"/><stroke android:width="1.5dp" android:color="#CDC6BC"/></shape></item>
+</selector>

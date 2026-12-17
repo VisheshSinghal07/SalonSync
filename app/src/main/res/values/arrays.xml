@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string-array name="cities">
+        <item>Delhi</item><item>Noida</item><item>Gurgaon</item><item>Ghaziabad</item><item>Faridabad</item><item>Other</item>
+    </string-array>
+    <string-array name="genders">
+        <item>Female</item><item>Male</item><item>Other</item>
+    </string-array>
+</resources>

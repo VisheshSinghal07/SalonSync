@@ -1,94 +1,25 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout
-    xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:background="#FFFCF9">
+<androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
+android:layout_width="match_parent" android:layout_height="match_parent" android:background="@color/background">
+<com.google.android.material.appbar.AppBarLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:background="@color/background" android:outlineProvider="none" app:elevation="0dp" app:liftOnScroll="false">
+<LinearLayout android:layout_width="match_parent" app:layout_scrollFlags="scroll|enterAlways|snap" android:layout_height="88dp" android:orientation="horizontal" android:gravity="center_vertical" android:paddingStart="16dp" android:baselineAligned="false" android:paddingEnd="8dp">
 
-    <TextView
-        android:id="@+id/tvLocationLabel"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="16dp"
-        android:layout_marginTop="16dp"
-        android:text="Current Location"
-        android:textColor="#888888"
-        android:textSize="12sp"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
+<LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="4dp" android:orientation="vertical">
+<TextView android:id="@+id/tvGreeting" android:layout_width="wrap_content" android:layout_height="wrap_content" style="@style/Text.Muted" />
+<TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Find a salon" style="@style/Text.Title" />
+</LinearLayout>
 
-    <TextView
-        android:id="@+id/tvLocation"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:text="Gurgaon"
-        android:textColor="#000000"
-        android:textSize="18sp"
-        android:textStyle="bold"
-        app:layout_constraintStart_toStartOf="@id/tvLocationLabel"
-        app:layout_constraintTop_toBottomOf="@id/tvLocationLabel" />
-
-    <LinearLayout
-        android:id="@+id/searchContainer"
-        android:layout_width="0dp"
-        android:layout_height="56dp"
-        android:layout_margin="16dp"
-        android:orientation="horizontal"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/tvLocation">
-
-        <EditText
-            android:id="@+id/etSearch"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:background="@drawable/edittext_border"
-            android:hint="Search salons, services..."
-            android:paddingStart="16dp" />
-
-        <ImageButton
-            android:layout_width="56dp"
-            android:layout_height="match_parent"
-            android:layout_marginStart="8dp"
-            android:background="@drawable/edittext_border"
-            android:backgroundTint="#C49A6C"
-            android:src="@android:drawable/ic_menu_search"
-            app:tint="@android:color/white" />
-    </LinearLayout>
-
-    <TextView
-        android:id="@+id/tvTitle"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="16dp"
-        android:layout_marginTop="24dp"
-        android:text="Top Salons Near You"
-        android:textColor="#000000"
-        android:textSize="20sp"
-        android:textStyle="bold"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@id/searchContainer" />
-
-    <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/rvSalons"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_marginTop="8dp"
-        android:clipToPadding="false"
-        android:padding="16dp"
-        app:layout_constraintBottom_toTopOf="@+id/bottomNavigation"
-        app:layout_constraintTop_toBottomOf="@id/tvTitle" />
-
-    <com.google.android.material.bottomnavigation.BottomNavigationView
-        android:id="@+id/bottomNavigation"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:background="#FFFFFF"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:menu="@menu/bottom_nav_menu"
-        app:itemIconTint="#C49A6C"
-        app:itemTextColor="#C49A6C" />
-
-</androidx.constraintlayout.widget.ConstraintLayout>
+</LinearLayout>
+<com.google.android.material.textfield.TextInputLayout style="@style/Field" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginHorizontal="20dp" android:layout_marginBottom="12dp" app:hintEnabled="false" app:startIconDrawable="@drawable/ic_search">
+<com.google.android.material.textfield.TextInputEditText android:id="@+id/etSearch" android:layout_width="match_parent" android:layout_height="wrap_content" android:hint="Search salons" android:paddingTop="16dp" android:paddingBottom="16dp" android:inputType="text" android:imeOptions="actionSearch" />
+</com.google.android.material.textfield.TextInputLayout>
+</com.google.android.material.appbar.AppBarLayout>
+<FrameLayout android:layout_width="match_parent" android:layout_height="match_parent" app:layout_behavior="@string/appbar_scrolling_view_behavior">
+<androidx.recyclerview.widget.RecyclerView android:id="@+id/rvSalons" android:layout_width="match_parent" android:layout_height="match_parent" android:paddingHorizontal="20dp" android:paddingBottom="112dp" android:clipToPadding="false" />
+<TextView android:id="@+id/tvEmpty" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="center" android:text="No salons to show" android:visibility="gone" style="@style/Text.Muted" />
+<ProgressBar android:id="@+id/progress" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="center" />
+</FrameLayout>
+<com.google.android.material.card.MaterialCardView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_gravity="bottom" android:layout_marginHorizontal="16dp" android:layout_marginBottom="12dp" app:cardBackgroundColor="@color/glass" app:cardCornerRadius="34dp" app:cardElevation="0dp" app:strokeColor="@color/glass_edge" app:strokeWidth="1dp">
+<com.google.android.material.bottomnavigation.BottomNavigationView android:id="@+id/bottomNavigation" android:layout_width="match_parent" android:layout_height="wrap_content" android:background="@android:color/transparent" android:minHeight="68dp" app:elevation="0dp" app:itemIconTint="@color/tab_tint" app:itemTextColor="@color/tab_tint" app:labelVisibilityMode="labeled" app:menu="@menu/bottom_nav_menu" />
+</com.google.android.material.card.MaterialCardView>
+</androidx.coordinatorlayout.widget.CoordinatorLayout>

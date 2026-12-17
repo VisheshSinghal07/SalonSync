@@ -36,17 +36,17 @@ public class ServiceAdapter extends RecyclerView.Adapter<ServiceAdapter.ServiceV
     public void onBindViewHolder(@NonNull ServiceViewHolder holder, int position) {
         Service service = serviceList.get(position);
         holder.tvName.setText(service.getName());
-        holder.tvDuration.setText(service.getDuration());
+        holder.tvDuration.setText(Schedule.length(service.getDuration()));
         holder.tvPrice.setText("₹ " + service.getPrice());
         holder.cbService.setChecked(service.isSelected());
 
         if (service.isSelected()) {
-            holder.cardView.setCardBackgroundColor(Color.parseColor("#F5E6D3")); // Light brown highlight
+            holder.cardView.setCardBackgroundColor(holder.itemView.getContext().getColor(R.color.brand_soft));
             holder.cardView.setStrokeWidth(2);
-            holder.cardView.setStrokeColor(Color.parseColor("#C49A6C"));
+            holder.cardView.setStrokeColor(holder.itemView.getContext().getColor(R.color.brand));
         } else {
             holder.cardView.setCardBackgroundColor(Color.WHITE);
-            holder.cardView.setStrokeWidth(0);
+            holder.cardView.setStrokeColor(holder.itemView.getContext().getColor(R.color.outline));
         }
 
         holder.itemView.setOnClickListener(v -> {

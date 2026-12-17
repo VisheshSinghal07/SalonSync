@@ -1,242 +1,48 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:background="#F8F9FA"
-    android:fillViewport="true">
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto"
+android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical" android:background="@color/background">
+<LinearLayout android:layout_width="match_parent" android:layout_height="76dp" android:orientation="horizontal" android:gravity="center_vertical" android:paddingStart="4dp" android:paddingEnd="8dp">
+<ImageButton android:id="@+id/btnBack" android:layout_width="48dp" android:layout_height="48dp" android:background="?attr/selectableItemBackgroundBorderless" android:src="@drawable/baseline_arrow_back_24" android:contentDescription="Back" app:tint="@color/text_primary" />
+<TextView android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="4dp" android:text="Review and pay" style="@style/Text.Title" android:textSize="22sp" />
 
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:padding="16dp">
-
-        <!-- Header -->
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginBottom="20dp"
-            android:text="@string/payment_header"
-            android:textColor="@android:color/black"
-            android:textSize="24sp"
-            android:textStyle="bold" />
-
-        <!-- Booking Summary Section -->
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:text="@string/booking_summary"
-            android:textColor="@android:color/black"
-            android:textSize="18sp"
-            android:textStyle="bold" />
-
-        <com.google.android.material.card.MaterialCardView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            app:cardCornerRadius="12dp"
-            app:cardElevation="2dp"
-            app:strokeWidth="0dp">
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:padding="16dp">
-
-                <TextView
-                    android:id="@+id/tvSalonName"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Luxe Beauty Lounge"
-                    android:textColor="@android:color/black"
-                    android:textSize="16sp"
-                    android:textStyle="bold" />
-
-                <TextView
-                    android:id="@+id/tvSalonAddress"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Address"
-                    android:textSize="13sp" />
-
-                <View
-                    android:layout_width="match_parent"
-                    android:layout_height="1dp"
-                    android:layout_marginVertical="12dp"
-                    android:background="#EEEEEE" />
-
-                <TextView
-                    android:id="@+id/tvBookingService"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Service: "
-                    android:textColor="#555555" />
-
-                <TextView
-                    android:id="@+id/tvBookingDateTime"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="4dp"
-                    android:text="Date &amp; Time: "
-                    android:textColor="#555555" />
-
-            </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
-
-        <!-- Payment Method Section -->
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="24dp"
-            android:text="@string/payment_method"
-            android:textColor="@android:color/black"
-            android:textSize="18sp"
-            android:textStyle="bold" />
-
-        <RadioGroup
-            android:id="@+id/paymentMethodGroup"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp">
-
-            <RadioButton
-                android:id="@+id/cardOption"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginBottom="8dp"
-                android:background="@drawable/bg_payment_option"
-                android:buttonTint="#C48A4A"
-                android:checked="true"
-                android:padding="16dp"
-                android:text="@string/card_masked_info"
-                android:textColor="@android:color/black" />
-
-            <RadioButton
-                android:id="@+id/applePayOption"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:background="@drawable/bg_payment_option"
-                android:buttonTint="#C48A4A"
-                android:padding="16dp"
-                android:text="@string/apple_pay"
-                android:textColor="@android:color/black" />
-
-        </RadioGroup>
-
-        <com.google.android.material.button.MaterialButton
-            style="@style/Widget.MaterialComponents.Button.TextButton"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_gravity="end"
-            android:text="@string/add_new_card"
-            android:textColor="#C48A4A"
-            android:textSize="14sp" />
-
-        <!-- Price Breakdown Section -->
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="16dp"
-            android:text="@string/price_breakdown"
-            android:textColor="@android:color/black"
-            android:textSize="18sp"
-            android:textStyle="bold" />
-
-        <com.google.android.material.card.MaterialCardView
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
-            app:cardCornerRadius="12dp"
-            app:cardElevation="2dp"
-            app:strokeWidth="0dp">
-
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:padding="16dp">
-
-                <RelativeLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content">
-                    <TextView
-                        android:id="@+id/tvPriceLabel"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Service Price"
-                        android:textColor="#555555" />
-                    <TextView
-                        android:id="@+id/tvPriceValue"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_alignParentEnd="true"
-                        android:text="₹0"
-                        android:textColor="#555555" />
-                </RelativeLayout>
-
-                <RelativeLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="8dp">
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Taxes &amp; Fees"
-                        android:textColor="#555555" />
-                    <TextView
-                        android:id="@+id/tvTaxValue"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_alignParentEnd="true"
-                        android:text="₹0"
-                        android:textColor="#555555" />
-                </RelativeLayout>
-
-                <View
-                    android:layout_width="match_parent"
-                    android:layout_height="1dp"
-                    android:layout_marginVertical="12dp"
-                    android:background="#EEEEEE" />
-
-                <RelativeLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content">
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:text="Total"
-                        android:textColor="@android:color/black"
-                        android:textSize="16sp"
-                        android:textStyle="bold" />
-                    <TextView
-                        android:id="@+id/tvTotalValue"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_alignParentEnd="true"
-                        android:text="₹0"
-                        android:textColor="@android:color/black"
-                        android:textSize="16sp"
-                        android:textStyle="bold" />
-                </RelativeLayout>
-
-            </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
-
-        <!-- Pay Now Button -->
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/payNowBtn"
-            android:layout_width="match_parent"
-            android:layout_height="56dp"
-            android:layout_marginTop="32dp"
-            android:layout_marginBottom="24dp"
-            android:backgroundTint="#C48A4A"
-            android:text="@string/pay_now_with_amount"
-            android:textAllCaps="false"
-            android:textColor="@android:color/white"
-            android:textSize="18sp"
-            app:cornerRadius="12dp" />
-
-    </LinearLayout>
-</ScrollView>
+</LinearLayout>
+<androidx.core.widget.NestedScrollView android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1" android:fillViewport="true">
+<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="20dp" >
+<com.google.android.material.card.MaterialCardView style="@style/Card" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="0dp" >
+<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="16dp">
+<TextView android:id="@+id/tvSalonName" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="" style="@style/Text.Section" />
+<TextView android:id="@+id/tvSalonAddress" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="" style="@style/Text.Muted" />
+<View android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginVertical="12dp" android:background="@color/outline" />
+<TextView android:id="@+id/tvBookingService" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="" style="@style/Text.Body" />
+<TextView android:id="@+id/tvBookingDateTime" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="" style="@style/Text.Muted" android:layout_marginTop="4dp"/>
+</LinearLayout>
+</com.google.android.material.card.MaterialCardView>
+<TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Payment method" style="@style/Text.Section" android:layout_marginTop="24dp" android:layout_marginBottom="4dp"/>
+<TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Demo only. No money is taken." style="@style/Text.Muted" android:layout_marginBottom="12dp"/>
+<RadioGroup android:id="@+id/paymentMethodGroup" android:layout_width="match_parent" android:layout_height="wrap_content">
+<RadioButton android:id="@+id/cardOption" android:layout_width="match_parent" android:layout_height="56dp" android:layout_marginBottom="8dp" android:paddingHorizontal="16dp" android:background="@drawable/card_bg" android:text="Card" android:checked="true" style="@style/Text.Body" />
+<RadioButton android:id="@+id/applePayOption" android:layout_width="match_parent" android:layout_height="56dp" android:layout_marginBottom="8dp" android:paddingHorizontal="16dp" android:background="@drawable/card_bg" android:text="UPI" style="@style/Text.Body" />
+</RadioGroup>
+<com.google.android.material.card.MaterialCardView style="@style/Card" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12dp" >
+<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:padding="16dp">
+<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+<TextView android:id="@+id/tvPriceLabel" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" style="@style/Text.Muted" />
+<TextView android:id="@+id/tvPriceValue" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="" style="@style/Text.Body" />
+</LinearLayout>
+<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginTop="8dp">
+<TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Taxes and fees" style="@style/Text.Muted" />
+<TextView android:id="@+id/tvTaxValue" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="16dp" android:gravity="end" style="@style/Text.Body" />
+</LinearLayout>
+<View android:layout_width="match_parent" android:layout_height="1dp" android:layout_marginVertical="12dp" android:background="@color/outline" />
+<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:layout_marginTop="8dp">
+<TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="Total" style="@style/Text.Muted" />
+<TextView android:id="@+id/tvTotalValue" android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1" android:layout_marginStart="16dp" android:gravity="end" style="@style/Text.Body" />
+</LinearLayout>
+</LinearLayout>
+</com.google.android.material.card.MaterialCardView>
+</LinearLayout>
+</androidx.core.widget.NestedScrollView>
+<LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal" android:gravity="center_vertical" android:padding="16dp" android:background="@color/surface">
+<com.google.android.material.button.MaterialButton android:id="@+id/payNowBtn" android:layout_width="match_parent" android:layout_height="56dp" android:insetTop="0dp" android:insetBottom="0dp" android:layout_marginTop="0dp" android:text="Pay now" android:textSize="16sp" app:cornerRadius="14dp" />
+</LinearLayout>
+</LinearLayout>

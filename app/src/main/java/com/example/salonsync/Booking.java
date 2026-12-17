@@ -11,6 +11,8 @@ public class Booking {
     private String dateTime;
     private String price;
     private String status;
+    private String date; // "2026-12-17"
+    private String slot; // "09:00 AM - 10:00 AM"
 
     public Booking() {
         // Default constructor for Firebase
@@ -39,6 +41,10 @@ public class Booking {
     public String getDateTime() { return dateTime; }
     public String getPrice() { return price; }
     public String getStatus() { return status; }
+    public String getDate() { return date; }
+    public String getSlot() { return slot; }
+    private int duration;
+    public int getDuration() { return duration > 0 ? duration : Schedule.DEFAULT_DURATION; }
     
     public void setStatus(String status) { this.status = status; }
 }

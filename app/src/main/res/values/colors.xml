@@ -2,4 +2,20 @@
 <resources>
     <color name="black">#FF000000</color>
     <color name="white">#FFFFFFFF</color>
+    <color name="brand">#8F6F3E</color>
+    <color name="brand_soft">#F3EADB</color>
+    <color name="background">#F5F3F0</color>
+    <color name="surface">#FFFFFF</color>
+    <color name="text_primary">#161310</color>
+    <color name="text_muted">#77716A</color>
+    <color name="outline">#E6E1DA</color>
+    <color name="disabled">#C4BEB6</color>
+    <color name="danger">#B3261E</color>
+    <color name="danger_soft">#FCEBEA</color>
+    <color name="success">#2E6B34</color>
+    <color name="success_soft">#E7F3E8</color>
+    <color name="ink">#161310</color>
+    <color name="gold">#D9BC8C</color>
+    <color name="glass">#CCFFFFFF</color>
+    <color name="glass_edge">#FFE6E1DA</color>
 </resources>

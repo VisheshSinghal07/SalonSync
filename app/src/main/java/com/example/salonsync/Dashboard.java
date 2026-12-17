@@ -13,15 +13,22 @@ import com.google.firebase.database.DatabaseReference;
 import com.google.firebase.database.FirebaseDatabase;
 import com.google.firebase.database.ValueEventListener;
 
-import java.text.SimpleDateFormat;
-import java.util.Date;
 import java.util.Locale;
 
 public class Dashboard extends AppCompatActivity {
 
     private TextView tvTodayEarnings, tvTotalBookings, tvActiveHrs, tvAvailableSlots, tvBookedSlots;
-    private DatabaseReference bookingsRef, slotsRef;
+    private DatabaseReference bookingsRef, slotsRef, busyRef;
+    private int openMinutes, bookedMinutes;
     private static final String TAG = "DashboardDebug";
+
+    private final String openedOn = BookingDates.todayKey();
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (!openedOn.equals(BookingDates.todayKey())) recreate();
+    }
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -34,53 +41,43 @@ public class Dashboard extends AppCompatActivity {
         tvAvailableSlots = findViewById(R.id.tvAvailableSlots);
         tvBookedSlots = findViewById(R.id.tvBookedSlots);
 
-        FirebaseDatabase db = FirebaseDatabase.getInstance("https://salonsync-a4c38-default-rtdb.asia-southeast1.firebasedatabase.app/");
+        FirebaseDatabase db = FirebaseDatabase.getInstance(Db.URL);
         bookingsRef = db.getReference("bookings");
         slotsRef = db.getReference("salons").child("LuxeBeautyLounge").child("slots");
+        busyRef = db.getReference("salons").child("LuxeBeautyLounge").child("busy");
 
         loadDashboardData();
         setupNavigation();
     }
 
     private void loadDashboardData() {
-        String todayDate = new SimpleDateFormat("dd MMM yyyy", Locale.getDefault()).format(new Date());
-        String dayKey = new SimpleDateFormat("EEE dd", Locale.getDefault()).format(new Date());
-        String testDate = "Tue 13"; // Fallback for your testing data
+        String todayKey = BookingDates.todayKey();
 
         // 1. Load Bookings
         bookingsRef.addValueEventListener(new ValueEventListener() {
             @Override
             public void onDataChange(@NonNull DataSnapshot snapshot) {
                 int totalToday = 0;
+                int activeMinutes = 0;
                 double earningsToday = 0;
                 
                 for (DataSnapshot postSnapshot : snapshot.getChildren()) {
                     Booking booking = postSnapshot.getValue(Booking.class);
-                    if (booking != null && booking.getDateTime() != null) {
-                        String bookingDate = booking.getDateTime();
-                        
-                        // Check if booking is for "Today" or matches current date strings
-                        if (bookingDate.contains("Today") || 
-                            bookingDate.contains(todayDate) || 
-                            bookingDate.contains(testDate) ||
-                            bookingDate.contains(dayKey)) {
-                            
-                            totalToday++;
-                            if (!"Cancelled".equalsIgnoreCase(booking.getStatus())) {
-                                try {
-                                    String priceStr = booking.getPrice().replace("₹", "").trim();
-                                    earningsToday += Double.parseDouble(priceStr);
-                                } catch (Exception e) {
-                                    Log.e(TAG, "Price parse error: " + e.getMessage());
-                                }
-                            }
+                    if (booking != null && todayKey.equals(booking.getDate())
+                            && !"Cancelled".equalsIgnoreCase(booking.getStatus())) {
+                        totalToday++;
+                        activeMinutes += booking.getDuration();
+                        try {
+                            String priceStr = booking.getPrice().replace("₹", "").trim();
+                            earningsToday += Double.parseDouble(priceStr);
+                        } catch (Exception e) {
+                            Log.e(TAG, "Price parse error: " + e.getMessage());
                         }
                     }
                 }
                 tvTodayEarnings.setText("₹" + (int)earningsToday);
                 tvTotalBookings.setText(totalToday + " Bookings");
-                tvBookedSlots.setText(totalToday + " Booked");
-                tvActiveHrs.setText(String.format(Locale.getDefault(), "%.1f hrs active", totalToday * 0.5));
+                tvActiveHrs.setText(String.format(Locale.getDefault(), "%.1f hrs active", activeMinutes / 60.0));
             }
 
             @Override
@@ -88,30 +85,31 @@ public class Dashboard extends AppCompatActivity {
         });
 
         // 2. Load Slots (Total Available)
-        slotsRef.addValueEventListener(new ValueEventListener() {
+        slotsRef.child(todayKey).addValueEventListener(new ValueEventListener() {
             @Override
             public void onDataChange(@NonNull DataSnapshot snapshot) {
-                int totalCapacity = 0;
-                
-                // Try current day, fallback to test date if empty
-                DataSnapshot targetSlots = snapshot.child(dayKey);
-                if (!targetSlots.exists()) {
-                    targetSlots = snapshot.child(testDate);
+                int total = 0;
+                for (Schedule.Window window : Schedule.windows(snapshot)) {
+                    total += (window.end - window.start) * window.chairs;
                 }
+                openMinutes = total;
+                showSlotCounts();
+            }
 
-                if (targetSlots.exists()) {
-                    for (DataSnapshot slotSnap : targetSlots.getChildren()) {
+            @Override
+            public void onCancelled(@NonNull DatabaseError error) {}
+        });
 
-                        Object capObj = slotSnap.child("maleCapacity").getValue();
-                        int capacity = 0;
-                        if (capObj instanceof Long) capacity = ((Long) capObj).intValue();
-                        else if (capObj instanceof Integer) capacity = (Integer) capObj;
-                        
-                        totalCapacity += capacity;
-                    }
+        // 3. Chair time already booked
+        busyRef.child(todayKey).addValueEventListener(new ValueEventListener() {
+            @Override
+            public void onDataChange(@NonNull DataSnapshot snapshot) {
+                int total = 0;
+                for (Schedule.Visit visit : Schedule.visits(snapshot.getChildren())) {
+                    total += visit.duration;
                 }
-                
-                tvAvailableSlots.setText(totalCapacity + " Available");
+                bookedMinutes = total;
+                showSlotCounts();
             }
 
             @Override
@@ -119,16 +117,16 @@ public class Dashboard extends AppCompatActivity {
         });
     }
 
+    private void showSlotCounts() {
+        tvBookedSlots.setText(hours(bookedMinutes) + " booked");
+        tvAvailableSlots.setText(hours(Math.max(0, openMinutes - bookedMinutes)) + " free");
+    }
+
+    private static String hours(int minutes) {
+        return String.format(Locale.US, "%.1f hrs", minutes / 60.0);
+    }
+
     private void setupNavigation() {
-        findViewById(R.id.navSalon).setOnClickListener(v -> {
-            startActivity(new Intent(this, AdminSalonProfileActivity.class));
-        });
-        findViewById(R.id.navBookings).setOnClickListener(v -> {
-            startActivity(new Intent(this, AdminBookingsActivity.class));
-        });
-        findViewById(R.id.navServices).setOnClickListener(v -> {
-            startActivity(new Intent(this, ManageSlotsActivity.class));
-        });
-        findViewById(R.id.navDashboard).setOnClickListener(v -> {});
+        Nav.admin(this, R.id.navDashboard);
     }
 }

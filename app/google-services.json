@@ -1,13 +1,13 @@
 {
   "project_info": {
-    "project_number": "589513365875",
-    "project_id": "salonsync-a4c38",
-    "storage_bucket": "salonsync-a4c38.firebasestorage.app"
+    "project_number": "441012933539",
+    "project_id": "salonsync-e77f2",
+    "storage_bucket": "salonsync-e77f2.firebasestorage.app"
   },
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:589513365875:android:bfdf9983d73cdb07e80d06",
+        "mobilesdk_app_id": "1:441012933539:android:e6b2f359994cb1f9188016",
         "android_client_info": {
           "package_name": "com.example.salonsync"
         }
@@ -15,7 +15,7 @@
       "oauth_client": [],
       "api_key": [
         {
-          "current_key": "AIzaSyD8dmz6Rfo_DElv9L4EA6Yol91YxshqF_U"
+          "current_key": "AIzaSyCDTb3dOG67gxvpwbfbz3JLxhzX5fIHZ7Y"
         }
       ],
       "services": {
